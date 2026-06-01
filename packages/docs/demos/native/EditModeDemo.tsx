@@ -6,11 +6,12 @@ interface User {
     name: string;
     age: number | undefined;
     gender: string;
+    address: { city: string; street: string };
 }
 
 const data: User[] = [
-    { id: '1', name: '张三', age: 28, gender: 'male' },
-    { id: '2', name: '李四', age: 24, gender: 'female' },
+    { id: '1', name: '张三', age: 28, gender: 'male', address: { city: '北京', street: '朝阳路1号' } },
+    { id: '2', name: '李四', age: 24, gender: 'female', address: { city: '上海', street: '南京路2号' } },
 ];
 
 const genderMap: Record<string, string> = { male: '男', female: '女' };
@@ -50,6 +51,19 @@ const columns: EditableColumn<User>[] = [
         ),
         render: (value) => genderMap[value] ?? value,
     },
+    {
+        title: '城市（嵌套字段）',
+        dataIndex: 'address',
+        width: 200,
+        editRender: ({ value, onChange }) => (
+            <input
+                className="et-editor-input"
+                value={value?.city ?? ''}
+                onChange={(e) => onChange({ ...value, city: e.target.value })}
+            />
+        ),
+        render: (value) => `${value?.city} ${value?.street}`,
+    },
 ];
 
 export default function EditModeDemo() {
@@ -74,6 +88,9 @@ export default function EditModeDemo() {
                     行编辑
                 </button>
             </div>
+            <p style={{ fontSize: 13, color: '#888', marginBottom: 8 }}>
+                切换到「行编辑」模式，修改城市字段后点「取消」，观察城市是否还原
+            </p>
             <EditableTable<User>
                 rowKey="id"
                 dataSource={dataSource}

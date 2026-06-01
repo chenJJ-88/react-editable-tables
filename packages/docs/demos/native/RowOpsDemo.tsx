@@ -5,13 +5,15 @@ interface User {
     id: string;
     name: string;
     age: number | undefined;
+    city: string;
+    dept: string;
 }
 
 let nextId = 100;
 const data: User[] = [
-    { id: '1', name: '张三', age: 28 },
-    { id: '2', name: '李四', age: 24 },
-    { id: '3', name: '王五', age: 30 },
+    { id: '1', name: '张三', age: 28, city: '北京', dept: '技术部' },
+    { id: '2', name: '李四', age: 24, city: '上海', dept: '产品部' },
+    { id: '3', name: '王五', age: 30, city: '广州', dept: '设计部' },
 ];
 
 export default function RowOpsDemo() {
@@ -31,6 +33,7 @@ export default function RowOpsDemo() {
         {
             title: '年龄',
             dataIndex: 'age',
+            fixed: 'left',
             width: 120,
             editRender: ({ value, onChange }) => (
                 <input
@@ -39,6 +42,22 @@ export default function RowOpsDemo() {
                     value={value ?? ''}
                     onChange={(e) => onChange(e.target.value ? Number(e.target.value) : undefined)}
                 />
+            ),
+        },
+        {
+            title: '城市',
+            dataIndex: 'city',
+            width: 200,
+            editRender: ({ value, onChange }) => (
+                <input className="et-editor-input" value={value} onChange={(e) => onChange(e.target.value)} />
+            ),
+        },
+        {
+            title: '部门',
+            dataIndex: 'dept',
+            width: 200,
+            editRender: ({ value, onChange }) => (
+                <input className="et-editor-input" value={value} onChange={(e) => onChange(e.target.value)} />
             ),
         },
         {
@@ -88,6 +107,8 @@ export default function RowOpsDemo() {
                             id: String(nextId++),
                             name: '',
                             age: undefined,
+                            city: '',
+                            dept: '',
                         })
                     }
                 >

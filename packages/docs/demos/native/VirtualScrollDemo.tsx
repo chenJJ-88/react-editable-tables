@@ -98,9 +98,6 @@ export default function VirtualScrollDemo() {
 
     return (
         <div>
-            <p style={{ fontSize: 13, color: '#666', marginBottom: 8 }}>
-                500 行数据，虚拟滚动渲染，只渲染可视区域内的行
-            </p>
             <EditableTable<Row>
                 rowKey="id"
                 dataSource={dataSource}

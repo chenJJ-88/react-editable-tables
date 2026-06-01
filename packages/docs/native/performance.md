@@ -14,13 +14,13 @@ EditableTable 基于 `@tanstack/react-virtual` 实现虚拟滚动，只渲染可
 ### 500 行虚拟滚动
 
 <ClientOnly>
-  <ReactDemo :component="VirtualScrollDemo" :source="VirtualScrollDemoSource" title="500 行虚拟滚动" description="5 列，500 行数据，虚拟滚动只渲染可视区域" />
+  <ReactDemo :component="VirtualScrollDemo" :source="VirtualScrollDemoSource" title="500 行虚拟滚动" description="500 行数据，虚拟滚动渲染，只渲染可视区域内的行" />
 </ClientOnly>
 
 ### 500 行 × 10 列 + 横向滚动
 
 <ClientOnly>
-  <ReactDemo :component="LargeScrollDemo" :source="LargeScrollDemoSource" title="10 列横向滚动"  />
+  <ReactDemo :component="LargeScrollDemo" :source="LargeScrollDemoSource" title="10 列横向滚动" description="500 行 × 10 列，虚拟滚动 + 横向滚动，姓名列左侧固定，操作列右侧固定" />
 </ClientOnly>
 
 ## 启用虚拟滚动

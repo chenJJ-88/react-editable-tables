@@ -151,9 +151,6 @@ export default function LargeScrollDemo() {
 
     return (
         <div>
-            <p style={{ fontSize: 13, color: '#666', marginBottom: 8 }}>
-                500 行 × 10 列，虚拟滚动 + 横向滚动，姓名列左侧固定，操作列右侧固定
-            </p>
             <EditableTable<Row>
                 bordered
                 rowKey="id"

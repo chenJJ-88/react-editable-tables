@@ -69,7 +69,7 @@ tableRef.current?.removeRow(2);  // 删除第三行
 ```
 
 ::: warning 注意
-`rowIndex` 是数据数组的索引，不是页码索引。删除行后，后续行的索引会前移。
+`rowIndex` 是数据数组的索引，不是页码索引。
 :::
 
 ### moveUp(rowIndex)
@@ -98,6 +98,35 @@ tableRef.current?.moveDown(0);  // 第一行下移到第二行
 
 ```tsx
 const currentData = tableRef.current?.getData();
+```
+
+### insertRow(rowIndex, defaults?)
+
+在指定位置插入一行。
+
+```tsx
+tableRef.current?.insertRow(1, { id: 'new', name: '插入行', age: 0 });  // 在第二行位置插入
+```
+
+### updateRow(rowIndex, updates)
+
+部分更新指定行数据，不影响其他字段。
+
+```tsx
+tableRef.current?.updateRow(0, { name: '新名字' });  // 只更新第一行的 name
+```
+
+### validateAll()
+
+手动触发全量校验，返回校验结果。
+
+```tsx
+const { isValid, errors } = tableRef.current?.validateAll();
+if (isValid) {
+  // 校验通过
+} else {
+  console.log(errors);  // { 'rowId-fieldName': '错误信息' }
+}
 ```
 
 ## 配合列固定使用

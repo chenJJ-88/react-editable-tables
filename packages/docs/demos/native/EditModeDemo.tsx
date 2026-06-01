@@ -92,6 +92,7 @@ export default function EditModeDemo() {
                 切换到「行编辑」模式，修改城市字段后点「取消」，观察城市是否还原
             </p>
             <EditableTable<User>
+                bordered
                 rowKey="id"
                 dataSource={dataSource}
                 onChange={setDataSource}

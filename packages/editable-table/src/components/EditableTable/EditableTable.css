@@ -94,6 +94,7 @@
 
 .et-body::-webkit-scrollbar {
     width: 6px;
+    height: 4px;
 }
 
 .et-body::-webkit-scrollbar-thumb {

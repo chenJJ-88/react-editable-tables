@@ -11,7 +11,7 @@
 | `editableMode` | `'all' \| 'row'` | `'all'` | 编辑模式 |
 | `onSubmit` | `(data: T[]) => void` | — | 提交回调，校验通过后触发 |
 | `validateTrigger` | `'submit' \| 'change'` | `'submit'` | 校验触发时机 |
-| `scrollY` | `number` | `500` | 虚拟滚动容器高度（px） |
+| `scrollY` | `number` | — | 虚拟滚动容器高度（px），传入时启用虚拟滚动 |
 | `emptyText` | `string` | `'暂无数据'` | 空数据提示文案 |
 | `className` | `string` | — | 容器类名 |
 | `style` | `CSSProperties` | — | 容器样式 |
@@ -27,7 +27,7 @@
 | `editable` | `boolean` | `true` | 是否可编辑 |
 | `editRender` | `(props: EditRenderProps<T>) => ReactNode` | — | 自定义编辑态渲染 |
 | `rules` | `Rule[]` | — | 校验规则 |
-| `onFieldChange` | `(value: any, row: T) => Partial<T> \| undefined` | — | 字段联动回调 |
+| `onFieldChange` | `(value: any, row: T) => Partial<T> \| undefined \| Promise<Partial<T> \| undefined>` | — | 字段联动回调，支持异步 |
 | `render` | `(value: any, row: T, rowIndex: number) => ReactNode` | — | 自定义只读态渲染 |
 
 ## EditRenderProps
@@ -58,7 +58,10 @@
 | 方法 | 参数 | 说明 |
 |------|------|------|
 | `addRow` | `defaults?: Partial<T>` | 在末尾新增一行 |
+| `insertRow` | `rowIndex: number, defaults?: Partial<T>` | 在指定位置插入一行 |
 | `removeRow` | `rowIndex: number` | 删除指定行 |
+| `updateRow` | `rowIndex: number, updates: Partial<T>` | 部分更新指定行数据 |
 | `moveUp` | `rowIndex: number` | 上移指定行 |
 | `moveDown` | `rowIndex: number` | 下移指定行 |
 | `getData` | — | 获取当前数据 |
+| `validateAll` | — | 全量校验，返回 `{ isValid: boolean; errors: Record<string, string> }` |

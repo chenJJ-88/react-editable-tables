@@ -32,6 +32,8 @@ function EditableTable<T extends object = Record<string, unknown>>(
     const originalDataRef = useRef<Map<string, T>>(new Map());
     const dataRef = useRef<T[]>([]);
     dataRef.current = data;
+    const mountedRef = useRef(true);
+    useEffect(() => () => { mountedRef.current = false; }, []);
 
     const getColKey = useCallback((col: EditableColumn<T>, idx: number) => {
         if (col.key) return col.key;
@@ -59,15 +61,16 @@ function EditableTable<T extends object = Record<string, unknown>>(
     // ===== 校验 =====
     const validateAll = useCallback((): ValidateAllResult => {
         const allErrors: Record<string, string> = {};
-        data.forEach((row, rowIndex) => {
+        data.forEach((row) => {
+            const rowId = String(row[rowKey]);
             const rowErrors = validateRow(row, columns);
             for (const [dataIndex, msg] of Object.entries(rowErrors)) {
-                allErrors[`${rowIndex}-${dataIndex}`] = msg;
+                allErrors[`${rowId}-${dataIndex}`] = msg;
             }
         });
         setErrors(allErrors);
         return { isValid: Object.keys(allErrors).length === 0, errors: allErrors };
-    }, [data, columns]);
+    }, [data, columns, rowKey]);
 
     // ===== 通过 ref 暴露操作方法 =====
     useImperativeHandle(
@@ -84,18 +87,6 @@ function EditableTable<T extends object = Record<string, unknown>>(
             removeRow: (rowIndex) => {
                 setData((prev) => {
                     const next = prev.filter((_, i) => i !== rowIndex);
-                    // 重新映射错误索引
-                    setErrors((errs) => {
-                        const nextErrs: Record<string, string> = {};
-                        for (const [k, v] of Object.entries(errs)) {
-                            const dashIdx = k.indexOf('-');
-                            const ri = Number(k.slice(0, dashIdx));
-                            const rest = k.slice(dashIdx);
-                            if (ri < rowIndex) nextErrs[k] = v;
-                            else if (ri > rowIndex) nextErrs[`${ri - 1}${rest}`] = v;
-                        }
-                        return nextErrs;
-                    });
                     onChange?.(next);
                     return next;
                 });
@@ -108,18 +99,6 @@ function EditableTable<T extends object = Record<string, unknown>>(
                     onChange?.(next);
                     return next;
                 });
-                setErrors((prev) => {
-                    const next: Record<string, string> = {};
-                    for (const [k, v] of Object.entries(prev)) {
-                        const dashIdx = k.indexOf('-');
-                        const ri = Number(k.slice(0, dashIdx));
-                        const rest = k.slice(dashIdx);
-                        if (ri === rowIndex - 1) next[`${rowIndex}${rest}`] = v;
-                        else if (ri === rowIndex) next[`${rowIndex - 1}${rest}`] = v;
-                        else next[k] = v;
-                    }
-                    return next;
-                });
             },
             moveDown: (rowIndex) => {
                 if (rowIndex >= dataRef.current.length - 1) return;
@@ -127,18 +106,6 @@ function EditableTable<T extends object = Record<string, unknown>>(
                     const next = [...prev];
                     [next[rowIndex], next[rowIndex + 1]] = [next[rowIndex + 1], next[rowIndex]];
                     onChange?.(next);
-                    return next;
-                });
-                setErrors((prev) => {
-                    const next: Record<string, string> = {};
-                    for (const [k, v] of Object.entries(prev)) {
-                        const dashIdx = k.indexOf('-');
-                        const ri = Number(k.slice(0, dashIdx));
-                        const rest = k.slice(dashIdx);
-                        if (ri === rowIndex) next[`${rowIndex + 1}${rest}`] = v;
-                        else if (ri === rowIndex + 1) next[`${rowIndex}${rest}`] = v;
-                        else next[k] = v;
-                    }
                     return next;
                 });
             },
@@ -158,17 +125,6 @@ function EditableTable<T extends object = Record<string, unknown>>(
                 setData((prev) => {
                     const next = [...prev];
                     next.splice(rowIndex, 0, newRow);
-                    setErrors((errs) => {
-                        const nextErrs: Record<string, string> = {};
-                        for (const [k, v] of Object.entries(errs)) {
-                            const dashIdx = k.indexOf('-');
-                            const ri = Number(k.slice(0, dashIdx));
-                            const rest = k.slice(dashIdx);
-                            if (ri < rowIndex) nextErrs[k] = v;
-                            else nextErrs[`${ri + 1}${rest}`] = v;
-                        }
-                        return nextErrs;
-                    });
                     onChange?.(next);
                     return next;
                 });
@@ -201,6 +157,7 @@ function EditableTable<T extends object = Record<string, unknown>>(
                     const rowId = String(currentRow[rowKey]);
                     linkedResult.then((updates) => {
                         if (!updates) return;
+                        if (!mountedRef.current) return;
                         setData((prev) => {
                             const idx = prev.findIndex((r) => String(r[rowKey]) === rowId);
                             if (idx === -1) return prev;
@@ -209,6 +166,8 @@ function EditableTable<T extends object = Record<string, unknown>>(
                             onChange?.(next);
                             return next;
                         });
+                    }).catch((err) => {
+                        console.error('[EditableTable] onFieldChange error', err);
                     });
                 } else if (linkedResult) {
                     setData((prev) => {
@@ -225,7 +184,8 @@ function EditableTable<T extends object = Record<string, unknown>>(
                     const row = dataRef.current[rowIndex];
                     const updatedRow = { ...row, [dataIndex]: value };
                     const err = validateValue(value, updatedRow, col.rules);
-                    const key = `${rowIndex}-${dataIndex}`;
+                    const rowId = String(row[rowKey]);
+                    const key = `${rowId}-${dataIndex}`;
                     setErrors((prev) => {
                         const next = { ...prev };
                         if (err) next[key] = err;
@@ -249,7 +209,7 @@ function EditableTable<T extends object = Record<string, unknown>>(
             // 已在编辑中则不覆盖快照，保留最初的原始数据
             if (editingRows.has(id)) return;
             const row = data.find((r) => String(r[rowKey]) === id);
-            if (row) originalDataRef.current.set(id, { ...row });
+            if (row) originalDataRef.current.set(id, typeof structuredClone === 'function' ? structuredClone(row) : { ...row });
             setEditingRows((prev) => new Set(prev).add(id));
         },
         [data, rowKey, editingRows],
@@ -262,12 +222,12 @@ function EditableTable<T extends object = Record<string, unknown>>(
             const rowErrors = validateRow(data[rowIndex], columns);
             const rowKeyErrors: Record<string, string> = {};
             for (const [dataIndex, msg] of Object.entries(rowErrors)) {
-                rowKeyErrors[`${rowIndex}-${dataIndex}`] = msg;
+                rowKeyErrors[`${id}-${dataIndex}`] = msg;
             }
             setErrors((prev) => {
                 const next: Record<string, string> = {};
                 for (const [k, v] of Object.entries(prev)) {
-                    if (!k.startsWith(`${rowIndex}-`)) next[k] = v;
+                    if (!k.startsWith(`${id}-`)) next[k] = v;
                 }
                 Object.assign(next, rowKeyErrors);
                 return next;
@@ -297,15 +257,13 @@ function EditableTable<T extends object = Record<string, unknown>>(
                 });
             }
             originalDataRef.current.delete(id);
-            if (rowIndex !== -1) {
-                setErrors((prev) => {
-                    const n: Record<string, string> = {};
-                    for (const [k, v] of Object.entries(prev)) {
-                        if (!k.startsWith(`${rowIndex}-`)) n[k] = v;
-                    }
-                    return n;
-                });
-            }
+            setErrors((prev) => {
+                const n: Record<string, string> = {};
+                for (const [k, v] of Object.entries(prev)) {
+                    if (!k.startsWith(`${id}-`)) n[k] = v;
+                }
+                return n;
+            });
             setEditingRows((prev) => {
                 const n = new Set(prev);
                 n.delete(id);
@@ -343,7 +301,7 @@ function EditableTable<T extends object = Record<string, unknown>>(
         const cols = columns.map((col) => {
             if (col.width) {
                 const w = typeof col.width === 'number' ? col.width : parseInt(col.width as string, 10) || 150;
-                return `minmax(${w}px, ${w}fr)`;
+                return `minmax(${w}px, 1fr)`;
             }
             return 'minmax(150px, 1fr)';
         }).join(' ');
@@ -359,22 +317,22 @@ function EditableTable<T extends object = Record<string, unknown>>(
             return 150;
         });
 
-        // 从左往右累计 left fixed
+        // 从左往右累计 left fixed（只累加已标记 fixed='left' 的列宽）
         let leftAcc = 0;
         for (let i = 0; i < columns.length; i++) {
             if (columns[i].fixed === 'left') {
                 offsets[i] = { left: leftAcc };
+                leftAcc += widths[i];
             }
-            leftAcc += widths[i];
         }
 
-        // 从右往左累计 right fixed
+        // 从右往左累计 right fixed（只累加已标记 fixed='right' 的列宽）
         let rightAcc = 0;
         for (let i = columns.length - 1; i >= 0; i--) {
             if (columns[i].fixed === 'right') {
                 offsets[i] = { right: rightAcc };
+                rightAcc += widths[i];
             }
-            rightAcc += widths[i];
         }
 
         return offsets;
@@ -492,7 +450,7 @@ function EditableTable<T extends object = Record<string, unknown>>(
                                                         ? col.editable !== false
                                                         : isEditing && col.editable !== false;
                                                 const errorKey = colDataIndex
-                                                    ? `${virtualRow.index}-${colDataIndex}`
+                                                    ? `${id}-${colDataIndex}`
                                                     : undefined;
                                                 const offset = fixedOffsets[colIndex];
                                                 const isFixed = col.fixed === 'left' || col.fixed === 'right';
@@ -583,6 +541,8 @@ function EditableTable<T extends object = Record<string, unknown>>(
                                         style={{
                                             display: 'grid',
                                             gridTemplateColumns: gridTemplate,
+                                            width: 'fit-content',
+                                            minWidth: '100%',
                                         }}
                                     >
                                         {columns.map((col, colIndex) => {
@@ -594,7 +554,7 @@ function EditableTable<T extends object = Record<string, unknown>>(
                                                 editableMode === 'all'
                                                     ? col.editable !== false
                                                     : isEditing && col.editable !== false;
-                                            const errorKey = colDataIndex ? `${rowIndex}-${colDataIndex}` : undefined;
+                                            const errorKey = colDataIndex ? `${id}-${colDataIndex}` : undefined;
                                             const offset = fixedOffsets[colIndex];
                                             const isFixed = col.fixed === 'left' || col.fixed === 'right';
 

@@ -37,10 +37,6 @@ export default defineConfig({
             { text: '指南', link: '/guide/getting-started' },
             { text: 'Native', link: '/native/basic' },
             { text: 'Formily', link: '/formily/quick-start' },
-            {
-                text: '更新日志',
-                link: 'https://github.com/chenJJ-88/react-editable-tables',
-            },
         ],
 
         sidebar: {
@@ -129,5 +125,9 @@ export default defineConfig({
 
         returnToTopLabel: '回到顶部',
         sidebarMenuLabel: '菜单',
+
+        socialLinks: [
+            { icon: 'github', link: 'https://github.com/chenJJ-88/react-editable-tables' },
+        ],
     },
 });

@@ -36,7 +36,7 @@
 
 ## 执行
 
-虐待性、骚扰性或其他不可接受的行为实例可向负责执行的社区领导者报告，报告地址为 https://github.com/chenJJ-88/react-editable-tables/issues。所有投诉都将得到及时和公正的审查和调查。
+虐待性、骚扰性或其他不可接受的行为实例可向负责执行的社区领导者报告，报告地址为 [https://github.com/chenJJ-88/react-editable-tables/issues](https://github.com/chenJJ-88/react-editable-tables/issues)。所有投诉都将得到及时和公正的审查和调查。
 
 所有社区领导者都有义务尊重任何事件报告者的隐私和安全。
 

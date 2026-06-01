@@ -42,6 +42,7 @@ npm install @react-editable-tables/native
 ```
 
 ```tsx
+import '@react-editable-tables/native/style.css';
 import EditableTable from '@react-editable-tables/native';
 
 const columns = [

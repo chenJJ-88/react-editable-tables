@@ -155,6 +155,7 @@ export default function LargeScrollDemo() {
                 500 行 × 10 列，虚拟滚动 + 横向滚动，姓名列左侧固定，操作列右侧固定
             </p>
             <EditableTable<Row>
+                bordered
                 rowKey="id"
                 dataSource={dataSource}
                 onChange={setDataSource}

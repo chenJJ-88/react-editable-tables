@@ -367,7 +367,10 @@ function EditableTable<T extends object = Record<string, unknown>>(
             <div
                 className={`et-table${bordered ? ' et-bordered' : ''}${scrollShadow.left ? ' et-scroll-left' : ''}${scrollShadow.right ? ' et-scroll-right' : ''}`}
             >
-                <div ref={headerScrollRef} className={`et-scroll-x${scrollY != null ? ' et-scroll-x-vscroll' : ''}`}>
+                <div
+                    ref={headerScrollRef}
+                    className="et-scroll-x"
+                >
                     <div className="et-inner">
                         <div className="et-header" style={{ display: 'grid', gridTemplateColumns: gridTemplate }}>
                             {columns.map((col, colIndex) => {
@@ -438,6 +441,7 @@ function EditableTable<T extends object = Record<string, unknown>>(
                                                 minWidth: '100%',
                                                 transform: `translateY(${virtualRow.start}px)`,
                                                 height: `${virtualRow.size}px`,
+                                                borderBottom: 'none',
                                             }}
                                         >
                                             {columns.map((col, colIndex) => {

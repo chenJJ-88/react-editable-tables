@@ -21,7 +21,7 @@ const columns: EditableColumn<User>[] = [
         title: '姓名',
         dataIndex: 'name',
         width: 140,
-        fixed: 'left',
+        // fixed: 'left',
         rules: [{ required: true, message: '姓名不能为空' }],
         editRender: ({ value, onChange }) => (
             <input className="et-editor-input" value={value} onChange={(e) => onChange(e.target.value)} />

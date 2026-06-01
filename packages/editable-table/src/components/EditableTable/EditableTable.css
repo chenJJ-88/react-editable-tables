@@ -48,15 +48,6 @@
     width: 100%;
 }
 
-/* 有竖向滚动条时，表头保留等宽的不可见滚动条，使内容区宽度与表体一致 */
-.et-scroll-x-vscroll {
-    overflow-y: scroll;
-    scrollbar-color: transparent transparent;
-}
-.et-scroll-x-vscroll::-webkit-scrollbar {
-    background: transparent;
-}
-
 /* ===== 表格内容区：列少时撑满容器，列多时允许溢出 ===== */
 .et-inner {
     width: fit-content;
@@ -93,13 +84,12 @@
 }
 
 .et-body::-webkit-scrollbar {
-    width: 6px;
+    width: 0;
     height: 4px;
 }
 
-.et-body::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
-    border-radius: 3px;
+.et-body {
+    scrollbar-width: none;
 }
 
 .et-row {
@@ -325,15 +315,6 @@
 
 .et-row:hover .et-cell.et-fixed {
     background: var(--et-row-hover-bg);
-}
-
-/* 固定列右侧/左侧阴影 */
-.et-fixed-left {
-    border-right: 1px solid var(--et-border-color);
-}
-
-.et-fixed-right {
-    border-left: 1px solid var(--et-border-color);
 }
 
 /* ===== Bordered 模式 ===== */

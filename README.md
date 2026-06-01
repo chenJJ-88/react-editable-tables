@@ -169,7 +169,9 @@ react-editable-tables/
 4. 推送到分支 (`git push origin feature/amazing-feature`)
 5. 发起 Pull Request
 
-[![GitHub stars](https://img.shields.io/github/stars/chenJJ-88/react-editable-tables?style=social)](https://github.com/chenJJ-88/react-editable-tables/stargazers)
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=chenJJ-88/react-editable-tables&type=Date)](https://star-history.com/#chenJJ-88/react-editable-tables&Date)
 
 ## License
 

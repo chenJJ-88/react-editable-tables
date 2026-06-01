@@ -38,15 +38,15 @@ pnpm type-check           # tsc --noEmit (only script defined)
 
 ### Native Package (`editable-table`)
 
-Entry: `src/components/EditableTable/index.tsx` — `EditableTable<T>` forwardRef component with imperative handle (`addRow`, `removeRow`, `moveUp`, `moveDown`, `getData`).
+Entry: `src/components/EditableTable/index.tsx` — `EditableTable<T>` forwardRef component with imperative handle (`addRow`, `insertRow`, `removeRow`, `moveUp`, `moveDown`, `getData`, `updateRow`, `validateAll`).
 
 - **State management**: Local React state only — `useState` for data/errors/editingRows
-- **Editing modes**: `all` (every cell editable) and `row` (per-row edit/save/cancel with rollback)
-- **Virtual scrolling**: Optional, enabled when `scrollY` prop is provided, uses `@tanstack/react-virtual`
-- **Column fixing**: Left/right sticky columns with calculated offsets
+- **Editing modes**: `all` (every cell editable) and `row` (per-row edit/save/cancel with rollback via `structuredClone` snapshot)
+- **Virtual scrolling**: Optional, enabled when `scrollY` prop is provided, uses `@tanstack/react-virtual`. Vertical scrollbar is hidden via CSS (`scrollbar-width: none`) to avoid header/body alignment issues
+- **Column fixing**: Left/right sticky columns with calculated offsets — only fixed columns accumulate offset (non-fixed columns are skipped)
 - **Horizontal scroll**: Header and body scroll containers synchronized via `onScroll` callbacks
-- **Validation**: Rule-based (`required`, custom `validator`), triggered on `submit` or `change` via `validateTrigger` prop. Errors keyed as `${rowIndex}-${dataIndex}`
-- **Data linkage**: Columns can define `onFieldChange` returning `Partial<T>` or `Promise<Partial<T>>` to update other fields in the same row
+- **Validation**: Rule-based (`required`, custom `validator`), triggered on `submit` or `change` via `validateTrigger` prop. Errors keyed as `${rowId}-${dataIndex}` (uses rowKey value, not index — errors follow the row through add/remove/move operations)
+- **Data linkage**: Columns can define `onFieldChange` returning `Partial<T>` or `Promise<Partial<T>>`. Async linkage captures `rowKey` before the async call to handle row index drift; uses `mountedRef` to skip setState after unmount
 - **Cell rendering**: `TableCell.tsx` is memoized with custom comparison for performance
 - **Theming**: CSS variables with `--et-*` prefix, dark mode via variable overrides. No CSS-in-JS
 
@@ -62,7 +62,7 @@ Entry: `src/index.ts` — exports `FormilyEditableTable`, `FormilyEditableTableF
 
 ### Docs (`docs`)
 
-VitePress site with custom `@vitejs/plugin-react` for embedding React demos inside Vue pages. Demos are real source files in `demos/native/` and `demos/formily/`.
+VitePress site with custom `@vitejs/plugin-react` for embedding React demos inside Vue pages. Demos are real source files in `demos/native/` and `demos/formily/`. Vite aliases in `.vitepress/config.ts` point directly to workspace package source files.
 
 ## Key Conventions
 
@@ -70,5 +70,5 @@ VitePress site with custom `@vitejs/plugin-react` for embedding React demos insi
 - **Generics**: `EditableTable<T extends object>` for row typing in native package
 - **No formal build pipeline** for library packages — `exports` in package.json point directly to `src/` files (consumers bundling handles compilation)
 - **Biome** for linting/formatting (no ESLint or Prettier)
-- **Vitest** for testing (setup exists in native package but no test files written yet)
+- **Vitest** for testing — tests exist in `packages/editable-table/src/` covering component integration and validation utils
 - **React 18** pinned via pnpm workspace overrides in `pnpm-workspace.yaml`
